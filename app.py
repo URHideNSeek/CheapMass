@@ -1,17 +1,15 @@
 from pathlib import Path
-import json
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="Cheap Mass | Bio-inspired Robotics Economics",layout="wide",initial_sidebar_state="expanded")
+st.set_page_config(page_title="Cheap Mass | Robotics Acquisition and Lifecycle Economics",layout="wide",initial_sidebar_state="expanded")
 DOMAINS = ["Airborne","Ground","Nearshore / inland water","Oceanic","Air–land hybrid"]
 APPLICATIONS = ["Search and rescue","Medical support and evacuation","Explosive ordnance disposal / public safety","Logistics and resupply","Infrastructure inspection","Environmental monitoring","Hydrographic surveying","Base maintenance","Communications support"]
 MARKETS = ["United States — sourcing eligibility documented","United States — open commercial market","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
 CATEGORIES = {"Disposable":"Replacement is expected rather than routine recovery.","Attritable":"Loss may be economically acceptable; reuse may still be desirable.","Recoverable":"Recovery and inspection are expected.","Repairable":"Repair is supported when justified by condition and lifecycle economics.","Maintainable / reusable":"Continued service and planned maintenance are expected."}
-FILES = ["commercial_prices.csv","international_retail_observations.csv"]
-TAXONOMY = json.loads((ROOT/"model/animal_taxonomy.json").read_text())
+FILES = ["commercial_prices.csv","international_retail_observations.csv","acquisition_awards.csv","public_sector_cost_context.csv"]
 @st.cache_data
 def load():
     return {f:pd.read_csv(ROOT/"data"/f) for f in FILES if (ROOT/"data"/f).exists()}
@@ -62,10 +60,12 @@ def retail_observations():
 
 with st.sidebar:
     st.header("Select configuration")
-    animal=choose("Animal Category",list(TAXONOMY["animals"]),{a:DOMAIN_HELP[d] for a,d in TAXONOMY["animals"].items()},"animal_choice")
-    domain=TAXONOMY["animals"][animal]
-    behavior=choose("Animal Actions",list(TAXONOMY["behaviors"]),TAXONOMY["behaviors"],"behavior_choice")
-    application="Commercial price evidence"
+    domain=choose("Operating Domain",DOMAINS,DOMAIN_HELP,"domain_choice")
+    missions=["Find","Fix","Track","Target","Engage","Assess"]
+    descriptions=dict(zip(missions,["Discover a potential target.","Establish identity and location.","Maintain awareness of location and status.","Evaluate and decide on an authorized response.","Execute an authorized action.","Evaluate results against objectives."]))
+    source="Plain-language summary of Air Force AFDP 3-60, Targeting."
+    st.markdown("**Military Missions**",help="F2T2EA: Find, Fix, Track, Target, Engage, Assess. https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf")
+    mission=choose("",missions,{m:descriptions[m]+" "+source for m in missions},"mission_choice")
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
     st.divider()
     st.subheader("Integration")
@@ -74,14 +74,15 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Bio-inspired research revision 10 · 2026-12-01")
-st.caption("Unseen Robotics | Bio-inspired commercial robotics price research")
+st.caption("Acquisition research revision 11 · 2026-12-01")
+st.caption("Unseen Robotics | Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
-    st.subheader(f"{animal} · {behavior}")
+    st.subheader(f"{domain} | Acquisition research")
+    st.caption(f"Selected military mission: {mission}. Historical evidence and general economic calculations are independent of this selection.")
     st.caption(f"{category} | COP: {'Included' if cop else 'Not requested'} | Control: {'Included' if c2 else 'Not requested'}")
     st.subheader("Published price observations")
-    st.caption("Historical commercial mobility-class evidence, independent of behavior, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
+    st.caption("Historical commercial mobility-class evidence, independent of mission, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
     retail=retail_observations()
     subset=retail[retail["domain"].eq(domain)] if not retail.empty else pd.DataFrame()
     if not subset.empty:
@@ -107,10 +108,19 @@ with calc:
                 chart=go.Figure(go.Scatter(x=group["year"],y=group["price"],mode="markers",text=group["description"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
                 chart.update_layout(yaxis_title=currency,xaxis_title="Observation year",height=300)
                 st.plotly_chart(chart,use_container_width=True,key="historical_"+currency)
+    st.subheader("General equipment ownership economics")
+    st.caption("Illustrative accounting only: independent of region, military mission, lifecycle classification and control-plane selections. These are not procurement recommendations.")
+    price=st.number_input("Equipment purchase price (USD)",min_value=0.0,value=1000.0,step=100.0)
+    repair=st.number_input("Repair expense (USD)",min_value=0.0,value=100.0,step=10.0)
+    maintenance=st.number_input("Annual maintenance expense (USD)",min_value=0.0,value=50.0,step=10.0)
+    years=st.slider("Accounting period (years)",1,5,5)
+    cols=st.columns(2)
+    cols[0].metric("Purchase plus maintenance",f"${price+maintenance*years:,.0f}")
+    cols[1].metric("Repair expense / purchase price",f"{repair/price:.1%}" if price else "N/A")
     st.subheader("Five-year outlook")
     st.caption("Data gap: comparable historical series and validated forecasting assumptions are not available. No forecast is inferred from unrelated prices.")
     st.subheader("Published price evidence for this domain")
-    st.caption("Context only: not filtered by unverified behavior, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
+    st.caption("Context only: not filtered by unverified mission, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
     found=False
     for f,df in data.items():
         if "domain" not in df.columns: continue
@@ -130,9 +140,7 @@ with sources:
         st.subheader(f.replace("_"," ").replace(".csv","").title())
         st.dataframe(df,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
-    st.markdown("### Bio-inspired classification")
-    st.write(TAXONOMY["scope"])
-    st.dataframe(pd.DataFrame(list(TAXONOMY["animals"].items()),columns=["Animal category","Mobility class"]),hide_index=True)
-    st.dataframe(pd.DataFrame(list(TAXONOMY["behaviors"].items()),columns=["Animal action","Commercial application"]),hide_index=True)
+    st.markdown("### Military mission terminology")
+    st.dataframe(pd.read_csv(ROOT/"data"/"doctrinal_reference.csv"),hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
     st.markdown("### Method and limitations")
     st.write("Lifecycle categories are working definitions, not universal commercial price bands. Integration costs depend on interfaces, assurance, recurring support and contract scope. The database does not yet support matched regional thresholds, NDAA premiums or forecasts.")
