@@ -1,0 +1,6 @@
+market,year,domain,category,price,currency,quantity,price_scope,source_url,notes
+United Kingdom,2018,Ground,Explosive ordnance disposal,55000000,GBP,56,Contract total,https://www.gov.uk/government/news/british-army-receives-pioneering-bomb-disposal-robots,Historical contract scope not equivalent to bare platform retail
+United States,2025,Ground,Public safety explosive ordnance disposal,505493,USD,1,Reported initial cost,https://wp.sbcounty.gov/sheriff/wp-content/uploads/sites/17/MilitaryEQPT/MILITARY-EQUIPMENT-REPORT-04-15-2025-FINAL.pdf,Local government report page 5
+United States,2025,Ground,Public safety explosive ordnance disposal,120255,USD,1,Reported initial cost,https://wp.sbcounty.gov/sheriff/wp-content/uploads/sites/17/MilitaryEQPT/MILITARY-EQUIPMENT-REPORT-04-15-2025-FINAL.pdf,Local government report page 5; different equipment class
+United States,2022,Maritime,Uncrewed maritime portfolio,4300000000,USD,21,Program acquisition estimate,https://www.gao.gov/products/gao-22-104567,Aggregate heterogeneous portfolio; digital infrastructure excluded; not a unit-price benchmark
+United Kingdom,2026,Maritime,Mine clearance and safety,142000000,GBP,,Contract total,https://www.gov.uk/government/news/142-million-navy-investment-strengthens-uk-security-and-british-jobs,Includes equipment and support; no unit price inferred
