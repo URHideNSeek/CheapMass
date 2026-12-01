@@ -85,34 +85,41 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 8 · 2026-12-01")
+st.caption("Evidence display revision 9 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
     st.subheader(f"{domain} · {application}")
     st.caption(f"{category} | COP: {'Included' if cop else 'Not requested'} | Control: {'Included' if c2 else 'Not requested'}")
-    st.info("Published acquisition costs do not establish lifecycle category thresholds. No validated category-specific regional prices or five-year forecasts are available yet. Missing estimates are not replaced with invented figures.")
-    cols=st.columns(4)
-    for i,market in enumerate(MARKETS):
-        with cols[i%4]:
-            st.metric(market,"Not established")
-    st.subheader("Price outlook | 2026–2031")
-    fig=go.Figure()
-    fig.update_layout(xaxis=dict(range=[2026,2031],tickmode="array",tickvals=list(range(2026,2032)),title="Year"),yaxis=dict(title="USD per unit",showticklabels=False),height=380,annotations=[dict(text="No validated forecast series",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)])
-    st.plotly_chart(fig,use_container_width=True)
-    st.subheader("Observed commercial prices — independent market context")
-    st.caption("Not mission-specific estimates. These historical advertised prices are independent of lifecycle and integration selections. Original currencies; no sourcing eligibility inferred.")
+    st.subheader("Published price observations")
+    st.caption("Historical acquisition evidence, independent of mission, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
     retail=retail_observations()
-    if not retail.empty:
-        subset=retail[retail["domain"].eq(domain)]
-        if not subset.empty:
-            for currency, group in subset.groupby("currency"):
-                chart=go.Figure()
-                chart.add_trace(go.Scatter(x=group["market"],y=group["price"],mode="markers",text=group["product"]+" · "+group["configuration"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
-                chart.update_layout(title=f"Advertised observations ({currency})",yaxis_title=currency,height=280)
-                st.plotly_chart(chart,use_container_width=True,key="retail_"+currency)
-        else:
-            st.info("No commercial price observations for this domain.")
+    subset=retail[retail["domain"].eq(domain)] if not retail.empty else pd.DataFrame()
+    if not subset.empty:
+        groups=list(subset.groupby(["market","currency"]))
+        for offset in range(0,len(groups),3):
+            cols=st.columns(3)
+            for col, ((market,currency), group) in zip(cols,groups[offset:offset+3]):
+                low,high=group["price"].min(),group["price"].max()
+                value=f"{low:,.0f}" if low==high else f"{low:,.0f}–{high:,.0f}"
+                col.metric(market,value+" "+currency,help="Observed advertised price range; configurations may differ.")
+        for currency,group in subset.groupby("currency"):
+            chart=go.Figure(go.Scatter(x=group["market"],y=group["price"],mode="markers",text=group["product"]+" · "+group["configuration"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
+            chart.update_layout(title=f"Advertised price observations ({currency})",yaxis_title=currency,height=280)
+            st.plotly_chart(chart,use_container_width=True,key="retail_"+currency)
+    else:
+        st.info("Data gap: no commercial price observations for this domain.")
+    hist=data.get("acquisition_awards.csv",pd.DataFrame())
+    if not hist.empty:
+        hist=hist[hist["domain"].eq(domain)]
+        if not hist.empty:
+            st.subheader("Historical government acquisition observations")
+            for currency,group in hist.groupby("currency"):
+                chart=go.Figure(go.Scatter(x=group["year"],y=group["price"],mode="markers",text=group["description"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
+                chart.update_layout(yaxis_title=currency,xaxis_title="Observation year",height=300)
+                st.plotly_chart(chart,use_container_width=True,key="historical_"+currency)
+    st.subheader("Five-year outlook")
+    st.caption("Data gap: comparable historical series and validated forecasting assumptions are not available. No forecast is inferred from unrelated prices.")
     st.subheader("Published price evidence for this domain")
     st.caption("Context only: not filtered by unverified mission, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
     found=False
