@@ -60,7 +60,11 @@ def retail_observations():
 with st.sidebar:
     st.header("Select configuration")
     domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-    application=choose("Military support application",APPLICATIONS,APP_HELP,"application_choice")
+    st.markdown("**Military doctrinal functions (F2T2EA)**")
+    for term in ["Find","Fix","Track","Target","Engage","Assess"]:
+        st.markdown("- "+term, help="Air Force AFDP 3-60 doctrinal reference; not a price calculation input.")
+    st.caption("Doctrinal reference only. Published prices are not attributed to these functions.")
+    application="Public procurement evidence"
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
     st.caption(CATEGORIES[category])
     st.divider()
@@ -70,7 +74,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 2 · 2026-12-01")
+st.caption("Evidence display revision 3 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
