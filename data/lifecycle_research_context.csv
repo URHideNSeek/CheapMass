@@ -1,0 +1,5 @@
+observation_id,sector,metric,value,currency,unit,source_url,scope
+LC001,Industrial material handling,Early preventive maintenance,500,USD,per year,https://www.automate.org/robotics/industry-insights/calculating-your-roi-for-robotic-automation-cost-vs-cash-flow,Illustrative industrial robot example; not mobile robot estimate
+LC002,Industrial material handling,Wear item maintenance,5000,USD,event,https://www.automate.org/robotics/industry-insights/calculating-your-roi-for-robotic-automation-cost-vs-cash-flow,Illustrative industrial robot example after year four
+LC003,Industrial material handling,Refurbishment fraction,0.5,,fraction of asset value,https://www.automate.org/robotics/industry-insights/calculating-your-roi-for-robotic-automation-cost-vs-cash-flow,Illustrative after 8-10 years; depends on duty cycle
+LC004,Federal land management,Historical average acquisition FY2017-2020,2600,USD,per aircraft,https://www.gao.gov/products/gao-24-106924,2023 dollars; existing evidence corroborated; not independent observation
