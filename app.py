@@ -1,15 +1,17 @@
 from pathlib import Path
+import json
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="Cheap Mass | Military Robotics Acquisition Economics",layout="wide",initial_sidebar_state="expanded")
+st.set_page_config(page_title="Cheap Mass | Bio-inspired Robotics Economics",layout="wide",initial_sidebar_state="expanded")
 DOMAINS = ["Airborne","Ground","Nearshore / inland water","Oceanic","Air–land hybrid"]
 APPLICATIONS = ["Search and rescue","Medical support and evacuation","Explosive ordnance disposal / public safety","Logistics and resupply","Infrastructure inspection","Environmental monitoring","Hydrographic surveying","Base maintenance","Communications support"]
 MARKETS = ["United States — sourcing eligibility documented","United States — open commercial market","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
 CATEGORIES = {"Disposable":"Replacement is expected rather than routine recovery.","Attritable":"Loss may be economically acceptable; reuse may still be desirable.","Recoverable":"Recovery and inspection are expected.","Repairable":"Repair is supported when justified by condition and lifecycle economics.","Maintainable / reusable":"Continued service and planned maintenance are expected."}
-FILES = ["commercial_prices.csv","international_retail_observations.csv","acquisition_awards.csv","public_sector_cost_context.csv"]
+FILES = ["commercial_prices.csv","international_retail_observations.csv"]
+TAXONOMY = json.loads((ROOT/"model/animal_taxonomy.json").read_text())
 @st.cache_data
 def load():
     return {f:pd.read_csv(ROOT/"data"/f) for f in FILES if (ROOT/"data"/f).exists()}
@@ -60,23 +62,10 @@ def retail_observations():
 
 with st.sidebar:
     st.header("Select configuration")
-    domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-
-    doctrine_terms = ["Find","Fix","Track","Target","Engage","Assess"]
-    mission_source = "Plain-language summary; sources: JP 3-60 (2018), Chapter II, Dynamic Targeting; AFDP 3-60, Targeting (1 May 2026), Chapter 3."
-    doctrine_help = {
-        "Find": "Discover a potential target.",
-        "Fix": "Establish identity and location.",
-        "Track": "Maintain awareness of location and status over time.",
-        "Target": "Evaluate and decide on an appropriate authorized response.",
-        "Engage": "Execute an authorized action.",
-        "Assess": "Evaluate the results of an action against objectives."
-    }
-    doctrine_help = {term: definition + "\n\n" + mission_source for term, definition in doctrine_help.items()}
-    st.markdown("**Military Missions**", help="F2T2EA: Find, Fix, Track, Target, Engage, Assess. Source: Air Force Doctrine Publication 3-60, Targeting, 1 May 2026. https://www.doctrine.af.mil/Doctrine-Publications/AFDP-3-60-Targeting/")
-    doctrine_selected = choose("", doctrine_terms, doctrine_help, "doctrine_choice")
-
-    application="Public procurement evidence"
+    animal=choose("Animal Category",list(TAXONOMY["animals"]),{a:DOMAIN_HELP[d] for a,d in TAXONOMY["animals"].items()},"animal_choice")
+    domain=TAXONOMY["animals"][animal]
+    behavior=choose("Animal Actions",list(TAXONOMY["behaviors"]),TAXONOMY["behaviors"],"behavior_choice")
+    application="Commercial price evidence"
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
     st.divider()
     st.subheader("Integration")
@@ -85,14 +74,14 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 9 · 2026-12-01")
-st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
+st.caption("Bio-inspired research revision 10 · 2026-12-01")
+st.caption("Unseen Robotics | Bio-inspired commercial robotics price research")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
-    st.subheader(f"{domain} · {application}")
+    st.subheader(f"{animal} · {behavior}")
     st.caption(f"{category} | COP: {'Included' if cop else 'Not requested'} | Control: {'Included' if c2 else 'Not requested'}")
     st.subheader("Published price observations")
-    st.caption("Historical acquisition evidence, independent of mission, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
+    st.caption("Historical commercial mobility-class evidence, independent of behavior, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
     retail=retail_observations()
     subset=retail[retail["domain"].eq(domain)] if not retail.empty else pd.DataFrame()
     if not subset.empty:
@@ -121,7 +110,7 @@ with calc:
     st.subheader("Five-year outlook")
     st.caption("Data gap: comparable historical series and validated forecasting assumptions are not available. No forecast is inferred from unrelated prices.")
     st.subheader("Published price evidence for this domain")
-    st.caption("Context only: not filtered by unverified mission, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
+    st.caption("Context only: not filtered by unverified behavior, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
     found=False
     for f,df in data.items():
         if "domain" not in df.columns: continue
@@ -141,11 +130,9 @@ with sources:
         st.subheader(f.replace("_"," ").replace(".csv","").title())
         st.dataframe(df,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
-    st.markdown("### Air Force mission framework: F2T2EA")
-    st.caption("Find, Fix, Track, Target, Engage, Assess are doctrinal functions, not verified acquisition cost categories. Existing observations are not attributed to these functions.")
-    doctrine = pd.read_csv(ROOT/"data"/"doctrinal_reference.csv") if (ROOT/"data"/"doctrinal_reference.csv").exists() else pd.DataFrame()
-    st.dataframe(doctrine,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Doctrine source")})
-    st.download_button("Download doctrinal taxonomy",doctrine.to_csv(index=False),"doctrinal_reference.csv","text/csv")
+    st.markdown("### Bio-inspired classification")
+    st.write(TAXONOMY["scope"])
+    st.dataframe(pd.DataFrame(list(TAXONOMY["animals"].items()),columns=["Animal category","Mobility class"]),hide_index=True)
+    st.dataframe(pd.DataFrame(list(TAXONOMY["behaviors"].items()),columns=["Animal action","Commercial application"]),hide_index=True)
     st.markdown("### Method and limitations")
-    st.write("Lifecycle categories are working definitions, not universal military price bands. Integration costs depend on interfaces, assurance, recurring support and contract scope. The database does not yet support matched regional thresholds, NDAA premiums or forecasts.")
-    st.markdown("[Repair / replacement policy](https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodm/414001_vol04.pdf) · [GAO acquisition cost study](https://www.gao.gov/products/gao-24-106924)")
+    st.write("Lifecycle categories are working definitions, not universal commercial price bands. Integration costs depend on interfaces, assurance, recurring support and contract scope. The database does not yet support matched regional thresholds, NDAA premiums or forecasts.")
