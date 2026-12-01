@@ -78,7 +78,6 @@ with st.sidebar:
 
     application="Public procurement evidence"
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
-    st.caption(CATEGORIES[category])
     st.divider()
     st.subheader("Integration")
     cop=st.checkbox("Common information / COP data plane",help="Shared information interface for authorized observations and system status; integration cost is not established.")
@@ -86,7 +85,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 7 · 2026-12-01")
+st.caption("Evidence display revision 8 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
