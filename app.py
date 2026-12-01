@@ -34,7 +34,7 @@ APP_HELP = {
 }
 def choose(label, options, descriptions, key):
     st.markdown("**"+label+"**")
-    if key not in st.session_state:
+    if key not in st.session_state or st.session_state[key] not in options:
         st.session_state[key] = options[0]
     for i, option in enumerate(options):
         if st.button(option, key=f"{key}_{i}", help=descriptions[option],
@@ -60,11 +60,11 @@ def retail_observations():
 with st.sidebar:
     st.header("Select configuration")
     domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-    st.markdown("**Military Missions ([F2T2EA](https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf))**")
+    st.markdown("[F2T2EA — Air Force AFDP 3-60](https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf)")
     doctrine_terms = ["Find","Fix","Track","Target","Engage","Assess"]
-    doctrine_help = {term: "AFDP 3-60 doctrinal reference. Select to browse terminology; acquisition price evidence is independent of this selection." for term in doctrine_terms}
-    doctrine_selected = choose("Doctrinal reference", doctrine_terms, doctrine_help, "doctrine_choice")
-    st.caption(f"{doctrine_selected}: Air Force doctrinal reference. No mission-specific price attribution.")
+    doctrine_help = {term: "Air Force AFDP 3-60 mission terminology. Published price evidence is independent of this selection." for term in doctrine_terms}
+    doctrine_selected = choose("Military Missions", doctrine_terms, doctrine_help, "doctrine_choice")
+    st.caption("Published prices are not assigned to individual missions.")
 
     application="Public procurement evidence"
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
@@ -76,7 +76,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 4 · 2026-12-01")
+st.caption("Evidence display revision 5 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
@@ -125,7 +125,7 @@ with sources:
         st.subheader(f.replace("_"," ").replace(".csv","").title())
         st.dataframe(df,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
-    st.markdown("### Air Force doctrinal reference: F2T2EA")
+    st.markdown("### Air Force mission framework: F2T2EA")
     st.caption("Find, Fix, Track, Target, Engage, Assess are doctrinal functions, not verified acquisition cost categories. Existing observations are not attributed to these functions.")
     doctrine = pd.read_csv(ROOT/"data"/"doctrinal_reference.csv") if (ROOT/"data"/"doctrinal_reference.csv").exists() else pd.DataFrame()
     st.dataframe(doctrine,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Doctrine source")})
