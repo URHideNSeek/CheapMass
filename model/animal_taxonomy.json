@@ -1,0 +1,18 @@
+{
+  "animals": {
+    "Common Swift": "Airborne",
+    "Elephant": "Ground",
+    "Mudskipper / Sea Otter": "Nearshore / inland water",
+    "Dolphin": "Oceanic",
+    "Wild Turkey": "Air–land hybrid"
+  },
+  "behaviors": {
+    "Sensing the environment": "Environmental measurement and observation",
+    "Spatial awareness": "Mapping and surveying",
+    "Movement and navigation": "Autonomous mobility",
+    "Coordinated activity": "Cooperative civilian robotics",
+    "Physical manipulation": "Industrial material handling",
+    "Evaluating conditions": "Inspection and quality assurance"
+  },
+  "scope": "Commercial non-offensive robotics research; no predatory behavior or military mission crosswalk. Mobility analogies are conceptual, not biological equivalence."
+}
