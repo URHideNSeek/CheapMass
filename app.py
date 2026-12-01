@@ -33,7 +33,8 @@ APP_HELP = {
     "Communications support":"Supporting authorized communications availability."
 }
 def choose(label, options, descriptions, key):
-    st.markdown("**"+label+"**")
+    if label:
+        st.markdown("**"+label+"**")
     if key not in st.session_state or st.session_state[key] not in options:
         st.session_state[key] = options[0]
     for i, option in enumerate(options):
@@ -60,10 +61,20 @@ def retail_observations():
 with st.sidebar:
     st.header("Select configuration")
     domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-    st.markdown("[F2T2EA — Air Force AFDP 3-60](https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf)")
+
     doctrine_terms = ["Find","Fix","Track","Target","Engage","Assess"]
-    doctrine_help = {term: "Air Force AFDP 3-60 mission terminology. Published price evidence is independent of this selection." for term in doctrine_terms}
-    doctrine_selected = choose("Military Missions", doctrine_terms, doctrine_help, "doctrine_choice")
+    mission_source = "Plain-language summary; sources: JP 3-60 (2018), Chapter II, Dynamic Targeting; AFDP 3-60, Targeting (1 May 2026), Chapter 3."
+    doctrine_help = {
+        "Find": "Discover a potential target.",
+        "Fix": "Establish identity and location.",
+        "Track": "Maintain awareness of location and status over time.",
+        "Target": "Evaluate and decide on an appropriate authorized response.",
+        "Engage": "Execute an authorized action.",
+        "Assess": "Evaluate the results of an action against objectives."
+    }
+    doctrine_help = {term: definition + "\n\n" + mission_source for term, definition in doctrine_help.items()}
+    st.markdown("**Military Missions**", help="F2T2EA: Find, Fix, Track, Target, Engage, Assess. Source: Air Force Doctrine Publication 3-60, Targeting, 1 May 2026. https://www.doctrine.af.mil/Doctrine-Publications/AFDP-3-60-Targeting/")
+    doctrine_selected = choose("", doctrine_terms, doctrine_help, "doctrine_choice")
     st.caption("Published prices are not assigned to individual missions.")
 
     application="Public procurement evidence"
@@ -76,7 +87,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 5 · 2026-12-01")
+st.caption("Evidence display revision 6 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
