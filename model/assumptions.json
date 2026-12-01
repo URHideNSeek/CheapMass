@@ -19,17 +19,14 @@
     "Air–land hybrid"
   ],
   "missions": [
-    "Search and rescue",
-    "Medical support and evacuation",
-    "Explosive ordnance disposal / public safety",
-    "Logistics and resupply",
-    "Infrastructure inspection",
-    "Environmental monitoring",
-    "Hydrographic surveying",
-    "Base maintenance",
-    "Communications support"
+    "Find",
+    "Fix",
+    "Track",
+    "Target",
+    "Engage",
+    "Assess"
   ],
-  "note": "Public acquisition evidence only. Doctrinal reference terms are not price attribution categories. No validated regional lifecycle thresholds or forecasts.",
+  "note": "Military mission terminology is contextual. Historical expenditure and general ownership calculations are independent of offensive mission selections. Regional thresholds and forecasts remain unvalidated.",
   "audience": "Military procurement and defense acquisition professionals",
   "doctrinal_reference": [
     "Find",
