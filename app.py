@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="Cheap Mass | Robotics Acquisition Economics",layout="wide",initial_sidebar_state="expanded")
+st.set_page_config(page_title="Cheap Mass | Military Robotics Acquisition Economics",layout="wide",initial_sidebar_state="expanded")
 DOMAINS = ["Airborne","Ground","Nearshore / inland water","Oceanic","Air–land hybrid"]
 APPLICATIONS = ["Search and rescue","Medical support and evacuation","Explosive ordnance disposal / public safety","Logistics and resupply","Infrastructure inspection","Environmental monitoring","Hydrographic surveying","Base maintenance","Communications support"]
 MARKETS = ["United States — sourcing eligibility documented","United States — open commercial market","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
@@ -27,7 +27,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Unseen Robotics | Public acquisition economics and research evidence")
+st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
     st.subheader(f"{domain} · {application}")
@@ -61,6 +61,11 @@ with sources:
         st.subheader(f.replace("_"," ").replace(".csv","").title())
         st.dataframe(df,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
+    st.markdown("### Air Force doctrinal reference: F2T2EA")
+    st.caption("Find, Fix, Track, Target, Engage, Assess are doctrinal functions, not verified acquisition cost categories. Existing observations are not attributed to these functions.")
+    doctrine = pd.read_csv(ROOT/"data"/"doctrinal_reference.csv")
+    st.dataframe(doctrine,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Doctrine source")})
+    st.download_button("Download doctrinal taxonomy",doctrine.to_csv(index=False),"doctrinal_reference.csv","text/csv")
     st.markdown("### Method and limitations")
     st.write("Lifecycle categories are working definitions, not universal military price bands. Integration costs depend on interfaces, assurance, recurring support and contract scope. The database does not yet support matched regional thresholds, NDAA premiums or forecasts.")
     st.markdown("[Repair / replacement policy](https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodm/414001_vol04.pdf) · [GAO acquisition cost study](https://www.gao.gov/products/gao-24-106924)")
