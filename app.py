@@ -14,19 +14,63 @@ FILES = ["commercial_prices.csv","international_retail_observations.csv","acquis
 def load():
     return {f:pd.read_csv(ROOT/"data"/f) for f in FILES if (ROOT/"data"/f).exists()}
 data=load()
+DOMAIN_HELP = {
+    "Airborne":"Robots primarily operating in flight.",
+    "Ground":"Robots primarily operating on land.",
+    "Nearshore / inland water":"Lakes, rivers, streams, creeks and coastal waters.",
+    "Oceanic":"Open-ocean platforms.",
+    "Air–land hybrid":"Platforms combining flight and sustained landed operation."
+}
+APP_HELP = {
+    "Search and rescue":"Locating and assisting people in distress.",
+    "Medical support and evacuation":"Supporting patient care and transport.",
+    "Explosive ordnance disposal / public safety":"Supporting qualified personnel in hazard removal.",
+    "Logistics and resupply":"Transporting supplies and equipment.",
+    "Infrastructure inspection":"Inspecting facilities and infrastructure.",
+    "Environmental monitoring":"Measuring environmental conditions.",
+    "Hydrographic surveying":"Surveying water bodies and underwater terrain.",
+    "Base maintenance":"Supporting routine facility upkeep.",
+    "Communications support":"Supporting authorized communications availability."
+}
+def choose(label, options, descriptions, key):
+    st.markdown("**"+label+"**")
+    if key not in st.session_state:
+        st.session_state[key] = options[0]
+    for i, option in enumerate(options):
+        if st.button(option, key=f"{key}_{i}", help=descriptions[option],
+                     type="primary" if st.session_state[key] == option else "secondary",
+                     use_container_width=True):
+            st.session_state[key] = option
+            st.rerun()
+    return st.session_state[key]
+
+def retail_observations():
+    frames=[]
+    for name in ["commercial_prices.csv","international_retail_observations.csv"]:
+        if name not in data:
+            continue
+        df=data[name].copy()
+        df["market"] = df["region"] if "region" in df else df["market"]
+        if "country" not in df: df["country"]=df["market"]
+        df["price"]=pd.to_numeric(df["price"],errors="coerce")
+        frames.append(df)
+    if not frames: return pd.DataFrame()
+    return pd.concat(frames,ignore_index=True).dropna(subset=["price"]).drop_duplicates(subset=["market","product","configuration","price","currency","source_url"])
+
 with st.sidebar:
     st.header("Select configuration")
-    domain=st.radio("Operating domain",DOMAINS)
-    application=st.radio("Military support application",APPLICATIONS)
-    category=st.radio("Lifecycle category",list(CATEGORIES))
+    domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
+    application=choose("Military support application",APPLICATIONS,APP_HELP,"application_choice")
+    category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
     st.caption(CATEGORIES[category])
     st.divider()
     st.subheader("Integration")
-    cop=st.checkbox("Common information / COP data plane")
+    cop=st.checkbox("Common information / COP data plane",help="Shared information interface for authorized observations and system status; integration cost is not established.")
     st.caption("Publishes observations, status and other authorized information to a shared operating picture.")
-    c2=st.checkbox("Common supervisory control plane")
+    c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
+st.caption("Evidence display revision 2 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
@@ -41,10 +85,24 @@ with calc:
     fig=go.Figure()
     fig.update_layout(xaxis=dict(range=[2026,2031],tickmode="array",tickvals=list(range(2026,2032)),title="Year"),yaxis=dict(title="USD per unit",showticklabels=False),height=380,annotations=[dict(text="No validated forecast series",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)])
     st.plotly_chart(fig,use_container_width=True)
+    st.subheader("Observed commercial prices — independent market context")
+    st.caption("Not mission-specific estimates. These historical advertised prices are independent of lifecycle and integration selections. Original currencies; no sourcing eligibility inferred.")
+    retail=retail_observations()
+    if not retail.empty:
+        subset=retail[retail["domain"].eq(domain)]
+        if not subset.empty:
+            for currency, group in subset.groupby("currency"):
+                chart=go.Figure()
+                chart.add_trace(go.Scatter(x=group["market"],y=group["price"],mode="markers",text=group["product"]+" · "+group["configuration"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
+                chart.update_layout(title=f"Advertised observations ({currency})",yaxis_title=currency,height=280)
+                st.plotly_chart(chart,use_container_width=True,key="retail_"+currency)
+        else:
+            st.info("No commercial price observations for this domain.")
     st.subheader("Published price evidence for this domain")
     st.caption("Context only: not filtered by unverified mission, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
     found=False
     for f,df in data.items():
+        if "domain" not in df.columns: continue
         mask=df["domain"].eq(domain)
         if domain in ["Nearshore / inland water","Oceanic"]:
             mask=mask | df["domain"].eq("Maritime")
@@ -63,7 +121,7 @@ with sources:
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
     st.markdown("### Air Force doctrinal reference: F2T2EA")
     st.caption("Find, Fix, Track, Target, Engage, Assess are doctrinal functions, not verified acquisition cost categories. Existing observations are not attributed to these functions.")
-    doctrine = pd.read_csv(ROOT/"data"/"doctrinal_reference.csv")
+    doctrine = pd.read_csv(ROOT/"data"/"doctrinal_reference.csv") if (ROOT/"data"/"doctrinal_reference.csv").exists() else pd.DataFrame()
     st.dataframe(doctrine,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Doctrine source")})
     st.download_button("Download doctrinal taxonomy",doctrine.to_csv(index=False),"doctrinal_reference.csv","text/csv")
     st.markdown("### Method and limitations")
