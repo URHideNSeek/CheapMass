@@ -60,10 +60,12 @@ def retail_observations():
 with st.sidebar:
     st.header("Select configuration")
     domain=choose("Operating domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-    st.markdown("**Military doctrinal functions (F2T2EA)**")
-    for term in ["Find","Fix","Track","Target","Engage","Assess"]:
-        st.markdown("- "+term, help="Air Force AFDP 3-60 doctrinal reference; not a price calculation input.")
-    st.caption("Doctrinal reference only. Published prices are not attributed to these functions.")
+    st.markdown("**Military Missions ([F2T2EA](https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf))**")
+    doctrine_terms = ["Find","Fix","Track","Target","Engage","Assess"]
+    doctrine_help = {term: "AFDP 3-60 doctrinal reference. Select to browse terminology; acquisition price evidence is independent of this selection." for term in doctrine_terms}
+    doctrine_selected = choose("Doctrinal reference", doctrine_terms, doctrine_help, "doctrine_choice")
+    st.caption(f"{doctrine_selected}: Air Force doctrinal reference. No mission-specific price attribution.")
+
     application="Public procurement evidence"
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
     st.caption(CATEGORIES[category])
@@ -74,7 +76,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Evidence display revision 3 · 2026-12-01")
+st.caption("Evidence display revision 4 · 2026-12-01")
 st.caption("Unseen Robotics | Military robotics acquisition economics and public procurement evidence")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
