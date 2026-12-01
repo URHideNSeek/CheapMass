@@ -1,0 +1,6 @@
+market,domain,product,configuration,price,currency,source_url,status
+United States,Airborne,DJI Mini 4 Pro,RC-N2,759,USD,https://store.dji.com/product/dji-mini-4-pro,Historical listing; recheck availability
+Europe,Airborne,DJI Mini 4 Pro,RC-N2,679,EUR,https://store.dji.com/de/product/dji-mini-4-pro,Historical listing; recheck tax and availability
+United States,Ground,Unitree Go2,Starting configuration,1600,USD,https://www.unitree.com/go2/,Historical advertised starting price
+United States,Nearshore / inland water,BlueBoat,Starting configuration,4650,USD,https://bluerobotics.com/store/boat/blueboat/blueboat/,Historical advertised starting price
+United States,Nearshore / inland water,BlueROV2,Starting configuration,5200,USD,https://bluerobotics.com/store/rov/bluerov2/,Historical advertised starting price

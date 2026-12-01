@@ -1,6 +1,3 @@
-# Cheap Mass Calculator
+# CheapMass
 
-Public civilian robotics affordability research. Prices are source observations, not universal affordability thresholds. Estimates must distinguish market evidence from scenario assumptions.
-
-## Deployment
-Streamlit Community Cloud: main branch, app.py. Application files are under development.
+Civilian robotics economic research preview. Run `pip install -r requirements.txt` and `streamlit run app.py`. Streamlit Cloud: main, app.py, Python 3.12. No secrets required. Historical observations are not verified market thresholds; enter your own civilian budget scenarios. See research/README.md for evidence gaps. Tests: `python -m unittest discover -s tests`.

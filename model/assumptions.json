@@ -1,0 +1,32 @@
+{
+  "base_year": 2026,
+  "horizon": 5,
+  "markets": [
+    "United States — NDAA restricted sourcing",
+    "United States — unrestricted sourcing",
+    "Europe",
+    "Ukraine",
+    "Taiwan",
+    "China",
+    "Japan",
+    "Rest of world"
+  ],
+  "domains": [
+    "Airborne",
+    "Ground",
+    "Nearshore / inland water",
+    "Oceanic",
+    "Air–land hybrid"
+  ],
+  "missions": [
+    "Environmental monitoring",
+    "Mapping and surveying",
+    "Infrastructure inspection",
+    "Search and rescue support",
+    "Communications relay",
+    "Scientific sampling",
+    "Agricultural monitoring",
+    "Civilian logistics"
+  ],
+  "note": "No validated market-specific affordability thresholds. User-entered civilian budget scenarios only; no default country multipliers. Integration costs are user-entered planning allowances, not quotes or procurement eligibility determinations."
+}
