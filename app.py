@@ -5,6 +5,11 @@ import streamlit as st
 
 ROOT = Path(__file__).parent
 st.set_page_config(page_title="Cheap Mass | Robotics Acquisition and Lifecycle Economics",layout="wide",initial_sidebar_state="expanded")
+st.markdown("""<style>
+[data-testid="stSidebar"] {width: 180px !important; min-width: 180px !important; max-width: 180px !important;}
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap: 0.45rem;}
+[data-testid="stSidebar"] button {padding: 0.25rem 0.35rem; font-size: 0.85rem; overflow-wrap: anywhere;}
+</style>""", unsafe_allow_html=True)
 DOMAINS = ["Airborne","Ground","Nearshore / inland water","Oceanic","Air–land hybrid"]
 CLASSES = {"Micro": "Up to 2 kg", "Small": "Over 2–25 kg", "Medium": "Over 25–150 kg", "Large": "Over 150–600 kg", "Heavy": "Over 600 kg"}
 CATEGORIES = {"Disposable":"Replacement is expected rather than routine recovery.","Attritable":"Loss may be economically acceptable; reuse may still be desirable.","Recoverable":"Recovery and inspection are expected.","Repairable":"Repair is supported when justified by condition and lifecycle economics.","Maintainable / reusable":"Continued service and planned maintenance are expected."}
@@ -52,7 +57,7 @@ with st.sidebar:
     platform_class=choose("Platform Class",list(CLASSES),CLASSES,"platform_class")
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
 st.title("Cheap Mass Calculator")
-st.caption("Acquisition research revision 16 · 2026-12-03")
+st.caption("Acquisition research revision 17 · 2026-12-03")
 st.caption("Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
