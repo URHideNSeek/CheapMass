@@ -74,11 +74,12 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Acquisition research revision 14 · 2026-12-03")
+st.caption("Acquisition research revision 15 · 2026-12-03")
 st.caption("Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
-    st.caption("Published commercial price observations by platform class. Mission, lifecycle and integration selections do not determine these prices.")
+    st.subheader(f"Selected: {domain} · {mission} · {category}")
+    st.caption("Price evidence: commercial platform listings only, not mission or lifecycle-specific estimates.")
     left,right=st.columns([1,3])
     fx=pd.read_csv(ROOT/"data"/"fx_reference_2025.csv")
     rates={row.currency: row.quoted_rate if row.quote_direction=="USD per foreign unit" else 1/row.quoted_rate for row in fx.itertuples()}
@@ -97,7 +98,7 @@ with calc:
     order=["United States"]+sorted(regions[1:],key=lambda m:summaries.get(m,(float("inf"),))[0])
     with left:
         st.subheader("Latest recorded prices")
-        st.caption("USD · 2025 annual FX reference for non-USD listings, not live rates. Ranges are observed listings, not comparable procurement quotes.")
+        st.caption("USD · 2025 reference")
         for market in order:
             if market in summaries:
                 low,high=summaries[market]
@@ -115,7 +116,7 @@ with calc:
         if not fig.data:
             fig.add_annotation(text="No comparable historical price series available",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)
         st.plotly_chart(fig,use_container_width=True)
-        st.caption("Historical series require comparable dated observations. Only the U.S. civilian acquisition series is available; it is not directly comparable with the commercial listings. No invented country trends.")
+        st.caption("U.S. civilian government acquisition averages; not comparable to retail listings. Other historical series unavailable.")
 with sources:
     st.markdown("### Published observations")
     st.caption("Historical listings and public contracts; not a certification of sourcing eligibility. Different configurations, currencies and contract scopes are not directly comparable.")
