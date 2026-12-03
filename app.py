@@ -74,56 +74,48 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Acquisition research revision 13 · 2026-12-03")
+st.caption("Acquisition research revision 14 · 2026-12-03")
 st.caption("Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
-    st.subheader(f"{domain} | Acquisition research")
-    st.caption(f"Selected military mission: {mission}. Published price evidence is independent of this selection.")
-    st.caption(f"{category} | COP: {'Included' if cop else 'Not requested'} | Control: {'Included' if c2 else 'Not requested'}")
-    st.subheader("Published price observations")
-    st.caption("Historical commercial mobility-class evidence, independent of mission, lifecycle and integration selections. Prices are in their original currencies; they are not affordability thresholds.")
+    st.caption("Published commercial price observations by platform class. Mission, lifecycle and integration selections do not determine these prices.")
+    left,right=st.columns([1,3])
+    fx=pd.read_csv(ROOT/"data"/"fx_reference_2025.csv")
+    rates={row.currency: row.quoted_rate if row.quote_direction=="USD per foreign unit" else 1/row.quoted_rate for row in fx.itertuples()}
+    rates["USD"]=1.0
     retail=retail_observations()
-    subset=retail[retail["domain"].eq(domain)] if not retail.empty else pd.DataFrame()
+    subset=retail[retail["domain"].eq(domain)].copy() if not retail.empty else pd.DataFrame()
+    regions=["United States","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
+    summaries={}
     if not subset.empty:
-        groups=list(subset.groupby(["market","currency"]))
-        for offset in range(0,len(groups),3):
-            cols=st.columns(3)
-            for col, ((market,currency), group) in zip(cols,groups[offset:offset+3]):
-                low,high=group["price"].min(),group["price"].max()
-                value=f"{low:,.0f}" if low==high else f"{low:,.0f}–{high:,.0f}"
-                col.metric(market,value+" "+currency,help="Observed advertised price range; configurations may differ.")
-        for currency,group in subset.groupby("currency"):
-            chart=go.Figure(go.Scatter(x=group["market"],y=group["price"],mode="markers",text=group["product"]+" · "+group["configuration"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
-            chart.update_layout(title=f"Advertised price observations ({currency})",yaxis_title=currency,height=280)
-            st.plotly_chart(chart,use_container_width=True,key="retail_"+currency)
-    else:
-        st.info("Data gap: no commercial price observations for this domain.")
-    if domain == "Airborne":
-        historical_path = ROOT / "data" / "civilian_historical_series.csv"
-        if historical_path.exists():
-            hist = pd.read_csv(historical_path)
-            st.subheader("Historical civilian government acquisition prices")
-            st.caption("Department of the Interior; approximate chart readings in constant 2023 USD. No purchases in FY2021. Historical observations only.")
-            chart=go.Figure(go.Scatter(x=hist["year"],y=hist["average_usd_2023"],mode="markers",connectgaps=False,hovertemplate="FY %{x}<br>$%{y:,.0f} (2023 USD)<extra></extra>"))
-            chart.update_layout(yaxis_title="2023 USD per aircraft",xaxis_title="Fiscal year",height=300)
-            st.plotly_chart(chart,use_container_width=True,key="civilian_historical")
-    st.subheader("Five-year outlook")
-    st.caption("Data gap: comparable historical series and validated forecasting assumptions are not available. No forecast is inferred from unrelated prices.")
-    st.subheader("Published price evidence for this domain")
-    st.caption("Context only: not filtered by unverified mission, lifecycle classification, or integration status. Original currencies retained. Contract totals are not unit prices.")
-    found=False
-    for f,df in data.items():
-        if "domain" not in df.columns: continue
-        mask=df["domain"].eq(domain)
-        if domain in ["Nearshore / inland water","Oceanic"]:
-            mask=mask | df["domain"].eq("Maritime")
-        subset=df[mask]
-        if not subset.empty:
-            found=True
-            st.markdown("**"+f.replace("_"," ").replace(".csv","").title()+"**")
-            st.dataframe(subset,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
-    if not found: st.info("No domain-specific observations collected yet.")
+        subset["usd"]=subset["price"]*subset["currency"].map(rates)
+        subset=subset.dropna(subset=["usd"])
+        # Preserve different products and configurations; avoid repeated identical listings.
+        subset=subset.drop_duplicates(subset=["market","product","configuration","price","currency"])
+        for market,group in subset.groupby("market"):
+            summaries[market]=(group["usd"].min(),group["usd"].max())
+    order=["United States"]+sorted(regions[1:],key=lambda m:summaries.get(m,(float("inf"),))[0])
+    with left:
+        st.subheader("Latest recorded prices")
+        st.caption("USD · 2025 annual FX reference for non-USD listings, not live rates. Ranges are observed listings, not comparable procurement quotes.")
+        for market in order:
+            if market in summaries:
+                low,high=summaries[market]
+                value=f"${low:,.0f}" if round(low)==round(high) else f"${low:,.0f}–${high:,.0f}"
+            else:
+                value="No data"
+            st.metric(market,value)
+    with right:
+        st.subheader("Historical prices")
+        fig=go.Figure()
+        if domain=="Airborne":
+            hist=pd.read_csv(ROOT/"data"/"civilian_historical_series.csv")
+            fig.add_trace(go.Scatter(x=hist["year"],y=hist["average_usd_2023"],name="United States — civilian government average (2023 USD)",mode="lines+markers",connectgaps=False,hovertemplate="FY %{x}<br>$%{y:,.0f}<extra>%{fullData.name}</extra>"))
+        fig.update_layout(height=620,xaxis_title="Year",yaxis_title="USD",yaxis_tickprefix="$",hovermode="x unified",legend=dict(orientation="h",y=-0.2))
+        if not fig.data:
+            fig.add_annotation(text="No comparable historical price series available",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)
+        st.plotly_chart(fig,use_container_width=True)
+        st.caption("Historical series require comparable dated observations. Only the U.S. civilian acquisition series is available; it is not directly comparable with the commercial listings. No invented country trends.")
 with sources:
     st.markdown("### Published observations")
     st.caption("Historical listings and public contracts; not a certification of sourcing eligibility. Different configurations, currencies and contract scopes are not directly comparable.")
