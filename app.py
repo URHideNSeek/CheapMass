@@ -6,8 +6,7 @@ import streamlit as st
 ROOT = Path(__file__).parent
 st.set_page_config(page_title="Cheap Mass | Robotics Acquisition and Lifecycle Economics",layout="wide",initial_sidebar_state="expanded")
 DOMAINS = ["Airborne","Ground","Nearshore / inland water","Oceanic","Air–land hybrid"]
-APPLICATIONS = ["Search and rescue","Medical support and evacuation","Explosive ordnance disposal / public safety","Logistics and resupply","Infrastructure inspection","Environmental monitoring","Hydrographic surveying","Base maintenance","Communications support"]
-MARKETS = ["United States — sourcing eligibility documented","United States — open commercial market","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
+CLASSES = {"Micro": "Up to 2 kg", "Small": "Over 2–25 kg", "Medium": "Over 25–150 kg", "Large": "Over 150–600 kg", "Heavy": "Over 600 kg"}
 CATEGORIES = {"Disposable":"Replacement is expected rather than routine recovery.","Attritable":"Loss may be economically acceptable; reuse may still be desirable.","Recoverable":"Recovery and inspection are expected.","Repairable":"Repair is supported when justified by condition and lifecycle economics.","Maintainable / reusable":"Continued service and planned maintenance are expected."}
 FILES = ["commercial_prices.csv","international_retail_observations.csv","acquisition_awards.csv","public_sector_cost_context.csv"]
 @st.cache_data
@@ -20,17 +19,6 @@ DOMAIN_HELP = {
     "Nearshore / inland water":"Lakes, rivers, streams, creeks and coastal waters.",
     "Oceanic":"Open-ocean platforms.",
     "Air–land hybrid":"Platforms combining flight and sustained landed operation."
-}
-APP_HELP = {
-    "Search and rescue":"Locating and assisting people in distress.",
-    "Medical support and evacuation":"Supporting patient care and transport.",
-    "Explosive ordnance disposal / public safety":"Supporting qualified personnel in hazard removal.",
-    "Logistics and resupply":"Transporting supplies and equipment.",
-    "Infrastructure inspection":"Inspecting facilities and infrastructure.",
-    "Environmental monitoring":"Measuring environmental conditions.",
-    "Hydrographic surveying":"Surveying water bodies and underwater terrain.",
-    "Base maintenance":"Supporting routine facility upkeep.",
-    "Communications support":"Supporting authorized communications availability."
 }
 def choose(label, options, descriptions, key):
     if label:
@@ -61,25 +49,17 @@ def retail_observations():
 with st.sidebar:
     st.header("Select configuration")
     domain=choose("Operating Domain",DOMAINS,DOMAIN_HELP,"domain_choice")
-    missions=["Find","Fix","Track","Target","Engage","Assess"]
-    descriptions=dict(zip(missions,["Discover a potential target.","Establish identity and location.","Maintain awareness of location and status.","Evaluate and decide on an authorized response.","Execute an authorized action.","Evaluate results against objectives."]))
-    source="Plain-language summary of Air Force AFDP 3-60, Targeting."
-    st.markdown("**Military Missions**",help="F2T2EA: Find, Fix, Track, Target, Engage, Assess. https://www.doctrine.af.mil/Portals/61/documents/AFDP_3-60/3-60-AFDP-TARGETING.pdf")
-    mission=choose("",missions,{m:descriptions[m]+" "+source for m in missions},"mission_choice")
+    platform_class=choose("Platform Class",list(CLASSES),CLASSES,"platform_class")
     category=choose("Lifecycle category",list(CATEGORIES),CATEGORIES,"category_choice")
-    st.divider()
-    st.subheader("Integration")
-    cop=st.checkbox("Common information / COP data plane",help="Shared information interface for authorized observations and system status; integration cost is not established.")
-    st.caption("Publishes observations, status and other authorized information to a shared operating picture.")
-    c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
-    st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Acquisition research revision 15 · 2026-12-03")
+st.caption("Acquisition research revision 16 · 2026-12-03")
 st.caption("Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
-    st.subheader(f"Selected: {domain} · {mission} · {category}")
-    st.caption("Price evidence: commercial platform listings only, not mission or lifecycle-specific estimates.")
+    st.subheader(f"{domain} · {platform_class} · {category}")
+    lead=st.slider("Replacement lead time (months)",0,24,3,help="User-selected replacement waiting period, not a supplier quotation.")
+    st.caption(f"Replacement waiting period: {lead} months. Longer waits increase potential service interruption; repair feasibility, spares and service value determine the economic impact. No automatic lifecycle reclassification.")
+    st.caption("Published commercial equipment listings; lifecycle and lead-time selections do not change observed purchase prices.")
     left,right=st.columns([1,3])
     fx=pd.read_csv(ROOT/"data"/"fx_reference_2025.csv")
     rates={row.currency: row.quoted_rate if row.quote_direction=="USD per foreign unit" else 1/row.quoted_rate for row in fx.itertuples()}
@@ -87,6 +67,10 @@ with calc:
     retail=retail_observations()
     subset=retail[retail["domain"].eq(domain)].copy() if not retail.empty else pd.DataFrame()
     regions=["United States","Europe","Ukraine","Taiwan","China","Japan","Rest of world"]
+    specs=pd.read_csv(ROOT/"data"/"commercial_mass_reference.csv")
+    if not subset.empty:
+        subset=subset.merge(specs[["product","platform_class"]],on="product",how="inner")
+        subset=subset[subset["platform_class"].eq(platform_class)]
     summaries={}
     if not subset.empty:
         subset["usd"]=subset["price"]*subset["currency"].map(rates)
@@ -109,14 +93,11 @@ with calc:
     with right:
         st.subheader("Historical prices")
         fig=go.Figure()
-        if domain=="Airborne":
-            hist=pd.read_csv(ROOT/"data"/"civilian_historical_series.csv")
-            fig.add_trace(go.Scatter(x=hist["year"],y=hist["average_usd_2023"],name="United States — civilian government average (2023 USD)",mode="lines+markers",connectgaps=False,hovertemplate="FY %{x}<br>$%{y:,.0f}<extra>%{fullData.name}</extra>"))
         fig.update_layout(height=620,xaxis_title="Year",yaxis_title="USD",yaxis_tickprefix="$",hovermode="x unified",legend=dict(orientation="h",y=-0.2))
         if not fig.data:
             fig.add_annotation(text="No comparable historical price series available",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)
         st.plotly_chart(fig,use_container_width=True)
-        st.caption("U.S. civilian government acquisition averages; not comparable to retail listings. Other historical series unavailable.")
+        st.caption("No class-matched historical retail series established. Aggregate government and industrial series are in Source Data.")
 with sources:
     st.markdown("### Published observations")
     st.caption("Historical listings and public contracts; not a certification of sourcing eligibility. Different configurations, currencies and contract scopes are not directly comparable.")
@@ -132,7 +113,9 @@ with sources:
     st.caption("2025 annual reference averages are not transaction-date rates. They are retained for audit; historical contract amounts are not converted using mismatched years.")
     fx=pd.read_csv(ROOT/"data"/"fx_reference_2025.csv")
     st.dataframe(fx,hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
-    st.markdown("### Military mission terminology")
-    st.dataframe(pd.read_csv(ROOT/"data"/"doctrinal_reference.csv"),hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
+    st.markdown("### Commercial mass classifications")
+    st.dataframe(pd.read_csv(ROOT/"data"/"commercial_mass_reference.csv"),hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
+    st.markdown("### Industrial equipment historical context")
+    st.dataframe(pd.read_csv(ROOT/"data"/"industrial_historical_series.csv"),hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
     st.markdown("### Method and limitations")
-    st.write("Lifecycle categories are working definitions, not universal commercial price bands. Integration costs depend on interfaces, assurance, recurring support and contract scope. The database does not yet support matched regional thresholds, NDAA premiums or forecasts.")
+    st.write("Lifecycle categories are working definitions, not universal commercial price bands. Mass categories are research conventions, not military standards. Lead time is a user assumption, not a verified delivery promise. No lifecycle price thresholds are established.")
