@@ -1,0 +1,5 @@
+product,platform_class,mass_kg,mass_basis,source_url
+DJI Mini 4 Pro,Micro,0.249,Upper bound standard battery takeoff mass,https://www.dji.com/mini-4-pro/specs
+Unitree Go2,Small,15,Approximate mass with battery,https://www.unitree.com/go2/
+BlueROV2,Small,12,Upper end of standard ballasted battery-equipped mass,https://bluerobotics.com/store/rov/bluerov2/
+BlueBoat,Small,16.9,Illustrative two battery configuration without extra payload; listed base price may exclude batteries,https://bluerobotics.com/learn/blueboat-operators-guide/
