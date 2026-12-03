@@ -74,7 +74,7 @@ with st.sidebar:
     c2=st.checkbox("Common supervisory control plane",help="Interface for authorized supervisory instructions; integration and assurance costs are not established.")
     st.caption("Receives authorized supervisory instructions. Adds interface, assurance and authorization requirements.")
 st.title("Cheap Mass Calculator")
-st.caption("Acquisition research revision 12 · 2026-12-01")
+st.caption("Acquisition research revision 13 · 2026-12-03")
 st.caption("Global robotics acquisition and lifecycle economics")
 calc,sources=st.tabs(["Calculator","Source Data"])
 with calc:
@@ -99,15 +99,15 @@ with calc:
             st.plotly_chart(chart,use_container_width=True,key="retail_"+currency)
     else:
         st.info("Data gap: no commercial price observations for this domain.")
-    hist=data.get("acquisition_awards.csv",pd.DataFrame())
-    if not hist.empty:
-        hist=hist[hist["domain"].eq(domain)]
-        if not hist.empty:
-            st.subheader("Historical government acquisition observations")
-            for currency,group in hist.groupby("currency"):
-                chart=go.Figure(go.Scatter(x=group["year"],y=group["price"],mode="markers",text=group["description"],hovertemplate="%{x}<br>%{text}<br>%{y:,.0f} "+currency+"<extra></extra>"))
-                chart.update_layout(yaxis_title=currency,xaxis_title="Observation year",height=300)
-                st.plotly_chart(chart,use_container_width=True,key="historical_"+currency)
+    if domain == "Airborne":
+        historical_path = ROOT / "data" / "civilian_historical_series.csv"
+        if historical_path.exists():
+            hist = pd.read_csv(historical_path)
+            st.subheader("Historical civilian government acquisition prices")
+            st.caption("Department of the Interior; approximate chart readings in constant 2023 USD. No purchases in FY2021. Historical observations only.")
+            chart=go.Figure(go.Scatter(x=hist["year"],y=hist["average_usd_2023"],mode="markers",connectgaps=False,hovertemplate="FY %{x}<br>$%{y:,.0f} (2023 USD)<extra></extra>"))
+            chart.update_layout(yaxis_title="2023 USD per aircraft",xaxis_title="Fiscal year",height=300)
+            st.plotly_chart(chart,use_container_width=True,key="civilian_historical")
     st.subheader("Five-year outlook")
     st.caption("Data gap: comparable historical series and validated forecasting assumptions are not available. No forecast is inferred from unrelated prices.")
     st.subheader("Published price evidence for this domain")
@@ -131,6 +131,14 @@ with sources:
         st.subheader(f.replace("_"," ").replace(".csv","").title())
         st.dataframe(df,hide_index=True,use_container_width=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
         st.download_button("Download CSV",df.to_csv(index=False),f,"text/csv",key=f)
+    st.markdown("### Historical civilian acquisition series")
+    historical=pd.read_csv(ROOT/"data"/"civilian_historical_series.csv")
+    st.dataframe(historical,hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source"),"average_usd_2023":st.column_config.NumberColumn("Average (2023 USD)",format="$%.0f")})
+    st.download_button("Download historical series",historical.to_csv(index=False),"civilian_historical_series.csv","text/csv")
+    st.markdown("### Exchange-rate reference")
+    st.caption("2025 annual reference averages are not transaction-date rates. They are retained for audit; historical contract amounts are not converted using mismatched years.")
+    fx=pd.read_csv(ROOT/"data"/"fx_reference_2025.csv")
+    st.dataframe(fx,hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
     st.markdown("### Military mission terminology")
     st.dataframe(pd.read_csv(ROOT/"data"/"doctrinal_reference.csv"),hide_index=True,column_config={"source_url":st.column_config.LinkColumn("Source")})
     st.markdown("### Method and limitations")
