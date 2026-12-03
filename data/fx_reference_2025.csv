@@ -1,0 +1,9 @@
+currency,reference_year,quoted_rate,quote_direction,source_url,usage
+AUD,2025,0.645,USD per foreign unit,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+CAD,2025,1.3973,foreign units per USD,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+CNY,2025,7.1875,foreign units per USD,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+EUR,2025,1.1306,USD per foreign unit,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+JPY,2025,149.5686,foreign units per USD,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+TWD,2025,31.1663,foreign units per USD,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+GBP,2025,1.3192,USD per foreign unit,https://www.federalreserve.gov/releases/g5a/20260105/,2025 reference average only; not a transaction-date rate for 2026
+UAH,2025,41.689,foreign units per USD,https://data.pispace.eu/countries/ukraine/official-exchange-rate-usd,2025 reference average only; not a transaction-date rate for 2026
